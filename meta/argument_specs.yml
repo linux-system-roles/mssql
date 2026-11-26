@@ -33,8 +33,8 @@ argument_specs:
         default: null
         description: >
           The SQL Server version to install or configure. Accepts an
-          integer or string such as `2017`, `2019`, or `2022`, or
-          `null` to use the currently installed version.
+          integer or string such as `2017`, `2019`, `2022`, or `2025`,
+          or `null` to use the currently installed version.
       mssql_upgrade:
         type: bool
         default: false
@@ -365,6 +365,14 @@ argument_specs:
         default: https://packages.microsoft.com/keys/microsoft.asc
         description: >
           The URL or path to the Microsoft RPM GPG key.
+      mssql_rpm_key_2025:
+        type: str
+        default: https://packages.microsoft.com/keys/microsoft-2025.asc
+        description: >
+          The URL or path to the Microsoft RPM GPG key used to sign
+          SQL Server 2025 and later packages. The role imports this
+          key in addition to mssql_rpm_key only when mssql_version is
+          2025 or later.
       mssql_server_repository:
         type: str
         description: >

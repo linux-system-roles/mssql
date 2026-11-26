@@ -6,7 +6,7 @@
     mssql_accept_microsoft_odbc_driver_for_sql_server_eula: true
     mssql_accept_microsoft_cli_utilities_for_sql_server_eula: true
     mssql_accept_microsoft_sql_server_standard_eula: true
-    __mssql_gather_facts_no_log: true
+    mssql_secure_logging: false
   tasks:
     # Resolve fact-dependent values while ansible_facts is populated.
     # set_fact evaluates eagerly, so the values are captured before
@@ -15,6 +15,8 @@
     - name: Set version and SELinux variables from gathered facts
       set_fact:
         __mssql_test_version: "{{
+          '2025' if (ansible_facts['distribution_major_version']
+          is version('10', '>=')) else
           '2022' if (ansible_facts['distribution_major_version']
           is version('9', '>=') or
           ansible_facts['distribution'] in ['Fedora'])
@@ -50,3 +52,4 @@
       always:
         - name: Clean up after the role invocation
           include_tasks: tasks/cleanup.yml
+          tags: tests::cleanup
