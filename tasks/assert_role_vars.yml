@@ -5,7 +5,7 @@
     that:
       - >-
         mssql_version is string
-        or mssql_version is integer
+        or mssql_version | type_debug == 'int'
     fail_msg: >-
       mssql_version must be a string or integer,
       got {{ mssql_version | type_debug }}
@@ -53,8 +53,8 @@
     that:
       - >-
         mssql_tls_version is string
-        or mssql_tls_version is integer
-        or mssql_tls_version is float
+        or mssql_tls_version | type_debug == 'int'
+        or mssql_tls_version | type_debug == 'float'
     fail_msg: >-
       mssql_tls_version must be a string or number,
       got {{ mssql_tls_version | type_debug }}
@@ -154,7 +154,7 @@
 - name: Assert mode in mssql_tls_certificates is a string or integer
   ansible.builtin.assert:
     that:
-      - item.mode is string or item.mode is integer
+      - item.mode is string or item.mode | type_debug == 'int'
     fail_msg: >-
       mssql_tls_certificates[{{ idx }}].mode must be a string or integer,
       got {{ item.mode | type_debug }}
