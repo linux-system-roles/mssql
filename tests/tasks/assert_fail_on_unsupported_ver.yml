@@ -1,15 +1,24 @@
 ---
-# Populate __mssql_supported_versions for the current platform by running the
-# role's set_vars, so this assertion tracks the role's own support matrix
-# instead of duplicating it.
+# Populate __mssql_supported_versions for the current platform
 - name: Determine the SQL Server versions supported on this platform
   include_role:
     name: linux-system-roles.mssql
     tasks_from: set_vars.yml
     public: true
 
+# Snapshot the decision into a fact before the block. The block conditional is
+# inherited by every task included inside the block and re-evaluated per task
+# on Ansible 2.9. Evaluating mssql_version against __mssql_supported_versions
+# directly in the block when breaks there, because the role run inside the
+# block reloads those vars mid-flight, and the role tasks then skip instead of
+# failing, so the gate never ends the unsupported host.
+- name: Set whether mssql_version is supported on this platform
+  set_fact:
+    __mssql_version_unsupported: >-
+      {{ mssql_version | int not in __mssql_supported_versions }}
+
 - name: Assert fail when used on platform where mssql_version is not supported
-  when: mssql_version | int not in __mssql_supported_versions
+  when: __mssql_version_unsupported | bool
   block:
     - name: Run the role
       vars:

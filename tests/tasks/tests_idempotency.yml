@@ -1,5 +1,5 @@
 ---
-- name: Assert fail on EL 7 with version = 2022 and EL 9 with version != 2022
+- name: Assert fail unsupported platforms
   include_tasks: assert_fail_on_unsupported_ver.yml
 
 - name: Run on a fresh host and set all parameters

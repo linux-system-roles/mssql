@@ -56,7 +56,7 @@
   set_fact:
     mssql_ha_replica_type: primary
 
-- name: Assert fail on EL 7 with version = 2022 and EL 9 with version != 2022
+- name: Assert fail unsupported platforms
   include_tasks: assert_fail_on_unsupported_ver.yml
 
 - name: Verify fail when ag_is_contained=false,reuse_system_db=true
