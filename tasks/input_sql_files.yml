@@ -13,7 +13,7 @@
 - name: Verify that the mssql_password variable is defined
   assert:
     that:
-      - mssql_password is not none
+      - mssql_password | d(none) is not none
     fail_msg: >-
       You must define the mssql_password variable because MSSQL requires
       the sa user to authenticate to input SQL files.
