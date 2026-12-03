@@ -1,21 +1,24 @@
 ---
-- name: Ensure ansible_facts to get ansible_facts["distribution"]
-  setup:
-    gather_subset: min
+# Populate __mssql_supported_versions for the current platform
+- name: Determine the SQL Server versions supported on this platform
+  include_role:
+    name: linux-system-roles.mssql
+    tasks_from: set_vars.yml
+    public: true
 
-- name: Set fact for unsupported platform/version combination
+# Snapshot the decision into a fact before the block. The block conditional is
+# inherited by every task included inside the block and re-evaluated per task
+# on Ansible 2.9. Evaluating mssql_version against __mssql_supported_versions
+# directly in the block when breaks there, because the role run inside the
+# block reloads those vars mid-flight, and the role tasks then skip instead of
+# failing, so the gate never ends the unsupported host.
+- name: Set whether mssql_version is supported on this platform
   set_fact:
-    __mssql_assert_unsupported_platform: >-
-      {{ (ansible_facts['distribution'] in ['CentOS', 'RedHat'] and
-      ansible_facts['distribution_major_version'] is version('7', '=') and
-      mssql_version | int == 2022) or (
-      ((ansible_facts['distribution'] in ['CentOS', 'RedHat'] and
-      ansible_facts['distribution_major_version'] is version('9', '=')) or
-      (ansible_facts['distribution'] in ['Fedora'])) and
-      mssql_version | int != 2022) }}
+    __mssql_version_unsupported: >-
+      {{ mssql_version | int not in __mssql_supported_versions }}
 
 - name: Assert fail when used on platform where mssql_version is not supported
-  when: __mssql_assert_unsupported_platform | bool
+  when: __mssql_version_unsupported | bool
   block:
     - name: Run the role
       vars:
@@ -38,6 +41,7 @@
 
     - name: Clean up after the role invocation
       include_tasks: tasks/cleanup.yml
+      tags: tests::cleanup
 
     # Putting end_host into a rescue block results in a failed task
     - name: End unsupported host

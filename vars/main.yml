@@ -19,6 +19,10 @@ __mssql_required_facts_subsets: "{{ ['!all', '!min'] +
 
 __mssql_write_log_file: false
 
+# tuned is available by default on RHEL and clones; platforms that do not
+# ship it (for example SUSE) override this to false in their vars file.
+__mssql_tuned_supported: true
+
 __mssql_server_packages: mssql-server
 __mssql_server_selinux_packages: mssql-server-selinux
 __sqlcmd_ver: "{{ mssql_tools_versions | sort | last }}"
@@ -27,7 +31,6 @@ __sqlcmd_cli: "{{
   else '/opt/mssql-tools' + (__sqlcmd_ver | string) + '/bin/sqlcmd' }}"
 __mssql_client_packages:
   - mssql-tools{{ '' if __sqlcmd_ver | int == 17 else __sqlcmd_ver }}
-  - unixODBC-devel
 __mssql_server_fts_packages: mssql-server-fts
 __mssql_server_ha_packages: mssql-server-ha
 __mssql_powershell_packages: powershell
@@ -36,6 +39,7 @@ __mssql_version_package_mapping:
   - 2017: 14
   - 2019: 15
   - 2022: 16
+  - 2025: 17
 __mssql_keytab_path: /var/opt/mssql/secrets/mssql.keytab
 __mssql_conf_path: /var/opt/mssql/mssql.conf
 __mssql_conf_cli: /opt/mssql/bin/mssql-conf

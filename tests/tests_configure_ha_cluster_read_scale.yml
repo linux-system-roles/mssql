@@ -23,7 +23,7 @@
     mssql_edition: Evaluation
     mssql_version: 2022
     mssql_manage_firewall: true
-    __mssql_gather_facts_no_log: true
+    mssql_secure_logging: false
     mssql_manage_selinux: false
     mssql_run_selinux_confined: false
     mssql_ha_configure: true
@@ -46,7 +46,7 @@
           meta: end_play
           when: ansible_play_hosts_all | length < 3
 
-        - name: Assert fail on EL 7 with version = 2022 and EL 9 with version != 2022
+        - name: Assert fail unsupported platforms
           include_tasks: tasks/assert_fail_on_unsupported_ver.yml
 
         - name: Clusters of a read_scale type must not have a witness node
@@ -95,3 +95,4 @@
       always:
         - name: Clean up after the role invocation
           include_tasks: tasks/cleanup.yml
+          tags: tests::cleanup
