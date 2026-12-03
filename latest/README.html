@@ -185,9 +185,10 @@ id="toc-mssql_version">mssql_version</a></li>
 id="toc-mssql_upgrade">mssql_upgrade</a></li>
 </ul></li>
 </ul></li>
-<li><a href="#configuring-sql-server-as-a-confined-application-el-9"
-id="toc-configuring-sql-server-as-a-confined-application-el-9">Configuring
-SQL Server as a Confined Application (EL 9)</a>
+<li><a
+href="#configuring-sql-server-as-a-confined-application-el-9-and-later"
+id="toc-configuring-sql-server-as-a-confined-application-el-9-and-later">Configuring
+SQL Server as a Confined Application (EL 9 and Later)</a>
 <ul>
 <li><a
 href="#configuring-sql-server-as-a-confined-application-variables"
@@ -256,6 +257,8 @@ id="toc-custom-urls-variables">Custom URLs Variables</a>
 <ul>
 <li><a href="#mssql_rpm_key"
 id="toc-mssql_rpm_key">mssql_rpm_key</a></li>
+<li><a href="#mssql_rpm_key_2025"
+id="toc-mssql_rpm_key_2025">mssql_rpm_key_2025</a></li>
 <li><a href="#mssql_server_repository"
 id="toc-mssql_server_repository">mssql_server_repository</a></li>
 <li><a href="#mssql_client_repository"
@@ -655,17 +658,26 @@ Considerations</h2>
 upgrade from 2017 to 2022, you must perform the upgrade in two steps -
 upgrade 2017 to 2019 and then 2019 to 2022.</li>
 <li>SQL Server 2022 does not support EL 7 hosts.</li>
+<li>SQL Server 2025 is supported only on EL 9 and EL 10 hosts. EL 10
+supports only SQL Server 2025.</li>
 <li>The role currently supports installing and configuring SQL Server
-versions 2017, 2019, and 2022.</li>
+versions 2017, 2019, 2022, and 2025.</li>
 </ul>
 <h2 id="managing-version-variables">Managing Version Variables</h2>
 <h3 id="mssql_version">mssql_version</h3>
 <p>The version of the SQL Server to configure.</p>
 <p>The role currently supports installing and configuring SQL Server
-versions 2017, 2019, and 2022.</p>
+versions 2017, 2019, 2022, and 2025.</p>
 <p>If unset, the role sets the variable to the currently installed SQL
 Server version.</p>
-<p>Note that RHEL 7 does not support SQL Server 2022.</p>
+<p>The SQL Server versions supported depend on the managed node
+platform:</p>
+<ul>
+<li>EL 7 supports 2017 and 2019.</li>
+<li>EL 8 supports 2017, 2019, and 2022.</li>
+<li>EL 9 supports 2022 and 2025.</li>
+<li>EL 10 supports 2025 only.</li>
+</ul>
 <p>Default: <code>null</code></p>
 <p>Type: <code>int</code></p>
 <h3 id="mssql_upgrade">mssql_upgrade</h3>
@@ -675,17 +687,17 @@ version to which you wish to upgrade.</p>
 <p>Default: <code>false</code></p>
 <p>Type: <code>bool</code></p>
 <h1
-id="configuring-sql-server-as-a-confined-application-el-9">Configuring
-SQL Server as a Confined Application (EL 9)</h1>
-<p>Optional: SQL Server on RHEL 9 supports running as a confined
-application with SELinux enabled. For more information, see <a
+id="configuring-sql-server-as-a-confined-application-el-9-and-later">Configuring
+SQL Server as a Confined Application (EL 9 and Later)</h1>
+<p>Optional: SQL Server on RHEL 9 and later supports running as a
+confined application with SELinux enabled. For more information, see <a
 href="https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-red-hat?view=sql-server-ver16&amp;tabs=rhel9">Install
 SQL Server on RHEL 9</a>.</p>
 <p>You can use the role to configure SELinux with the
 <code>enforcing</code> mode and install the
 <code>mssql-server-selinux</code> package.</p>
 <p><strong>WARNING</strong>: SQL Server supports this functionality only
-on RHEL 9 running SQL Server version 2022.</p>
+on RHEL 9 and later running SQL Server version 2022 or 2025.</p>
 <h2
 id="configuring-sql-server-as-a-confined-application-variables">Configuring
 SQL Server as a Confined Application Variables</h2>
@@ -697,12 +709,12 @@ SQL Server as a Confined Application Variables</h2>
 <li>If set to <code>false</code>, the role removes the
 <code>mssql-server-selinux</code> package.</li>
 </ul>
-<p>Default: <code>true</code> for RHEL 9 managed nodes
-<code>false</code> for not RHEL 9 managed nodes</p>
+<p>Default: <code>true</code> for RHEL 9 and later managed nodes
+<code>false</code> for managed nodes older than RHEL 9</p>
 <p>Type: <code>bool</code></p>
 <h3 id="mssql_manage_selinux">mssql_manage_selinux</h3>
-<p>Only applicable on RHEL 9 when running as a SELinux-confined
-application.</p>
+<p>Only applicable on RHEL 9 and later when running as a
+SELinux-confined application.</p>
 <p>Whether to manage SELinux.</p>
 <p>When set to <code>true</code>, configures the following SELinux
 contexts and settings:</p>
@@ -737,8 +749,8 @@ troubleshooting scenarios.</p>
 <h2
 id="configuring-sql-server-as-a-confined-application-example-playbook">Configuring
 SQL Server as a Confined Application Example Playbook</h2>
-<p>Run the following playbook against a RHEL 9 system role to configure
-SQL Server as a confined application.</p>
+<p>Run the following playbook against a RHEL 9 or later system role to
+configure SQL Server as a confined application.</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">hosts</span><span class="kw">:</span><span class="at"> all</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">vars</span><span class="kw">:</span></span>
@@ -749,7 +761,9 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_password</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;p@55w0rD&quot;</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_edition</span><span class="kw">:</span><span class="at"> Evaluation</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_run_selinux_confined</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_manage_selinux</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_manage_selinux</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">roles</span><span class="kw">:</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> linux-system-roles.mssql</span></span></code></pre></div>
 <h1 id="inputting-sql-scripts-to-sql-server">Inputting SQL Scripts to
 SQL Server</h1>
 <p>Optional: You can use the role to input T-SQL statements or
@@ -892,6 +906,14 @@ from the <code>vars/</code> directory based on operating system.</p>
 <p>Default:
 <code>https://packages.microsoft.com/keys/microsoft.asc</code></p>
 <p>Type: <code>string</code></p>
+<h3 id="mssql_rpm_key_2025">mssql_rpm_key_2025</h3>
+<p>The URL or path to the Microsoft rpm gpg key used to sign SQL Server
+2025 and later packages. The role imports this key in addition to <a
+href="#mssql_rpm_key">mssql_rpm_key</a> only when <a
+href="#mssql_version">mssql_version</a> is 2025 or later.</p>
+<p>Default:
+<code>https://packages.microsoft.com/keys/microsoft-2025.asc</code></p>
+<p>Type: <code>string</code></p>
 <h3 id="mssql_server_repository">mssql_server_repository</h3>
 <p>The URL to the Microsoft SQL Server repository.</p>
 <p>Default: <code>{{ __mssql_server_repository }}</code></p>
@@ -906,7 +928,7 @@ Custom Data and Logs Storage Paths</h1>
 and logs in custom paths.</p>
 <h2 id="custom-paths-variables">Custom Paths Variables</h2>
 <p>Use these variables to configure custom storage paths.</p>
-<p>On RHEL 9, you can set <a
+<p>On RHEL 9 and later, you can set <a
 href="#mssql_manage_selinux">mssql_manage_selinux</a> to
 <code>true</code> to set a correct SELinux context for custom
 directories.</p>
