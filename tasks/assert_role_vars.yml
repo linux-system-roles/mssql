@@ -18,16 +18,16 @@
     - mssql_tls_enable
   when: vars[item] is defined
 
-- name: Assert SQL input variables are a string or list of strings
+- name: Assert SQL input variables are a list of strings
   ansible.builtin.assert:
     that:
       - >-
-        lookup('vars', item) is string
-        or (lookup('vars', item) is sequence
-            and lookup('vars', item) is not mapping
-            and lookup('vars', item) | reject('string') | list | length == 0)
+        lookup('vars', item) is sequence
+        and lookup('vars', item) is not mapping
+        and lookup('vars', item) is not string
+        and lookup('vars', item) | reject('string') | list | length == 0
     fail_msg: >-
-      {{ item }} must be a string or list of strings,
+      {{ item }} must be a list of strings,
       got {{ lookup('vars', item) | type_debug }}
   loop:
     - mssql_pre_input_sql_file
@@ -36,15 +36,32 @@
     - mssql_post_input_sql_content
   when: lookup('vars', item) is defined
 
-- name: Assert mssql_ha_replica_type is provided when configuring HA
+- name: Assert mssql_ha_replica_type is null or a valid replica type
   ansible.builtin.assert:
     that:
-      - mssql_ha_replica_type is defined
-      - mssql_ha_replica_type | d(none) is not none
+      - >-
+        mssql_ha_replica_type | d(none) in __mssql_ha_replica_types_all
+        or ((not mssql_ha_configure | bool)
+            and (mssql_ha_replica_type | d(none) is none))
     fail_msg: >-
-      You must set the mssql_ha_replica_type variable to one of
-      {{ __mssql_ha_replica_types_all | join(', ') }}
-  when: mssql_ha_configure | bool
+      {{ 'You must set the mssql_ha_replica_type variable to one of '
+      ~ (__mssql_ha_replica_types_all | join(', '))
+      if mssql_ha_configure | bool else
+      'mssql_ha_replica_type must be null or one of '
+      ~ (__mssql_ha_replica_types_all | join(', '))
+      ~ ', got ' ~ (mssql_ha_replica_type | type_debug) }}
+
+- name: Assert mssql_ha_ag_secondary_role_allow_connections is null or valid
+  ansible.builtin.assert:
+    that:
+      - >-
+        (mssql_ha_ag_secondary_role_allow_connections | d(none) is none)
+        or (mssql_ha_ag_secondary_role_allow_connections in
+            ['ALL', 'READ_ONLY', 'NO'])
+    fail_msg: >-
+      mssql_ha_ag_secondary_role_allow_connections must be null or one of
+      ALL, READ_ONLY, NO, got
+      {{ mssql_ha_ag_secondary_role_allow_connections | type_debug }}
 
 - name: Assert dns in mssql_tls_certificates is a string or list of strings
   ansible.builtin.assert:

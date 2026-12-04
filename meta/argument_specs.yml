@@ -106,7 +106,7 @@ argument_specs:
           `true`, `false`, or leave unset to leave the current settings
           unchanged. Only set to `true` when the host supports FUA.
       mssql_datadir:
-        type: str
+        type: path
         description: >
           The directory SQL Server uses to store data. When set, the
           role creates the directory and ensures ownership and
@@ -119,7 +119,7 @@ argument_specs:
           by the Ansible `file` module `mode` parameter. Quote the
           value such as `'755'` so Ansible treats it as a string.
       mssql_logdir:
-        type: str
+        type: path
         description: >
           The directory SQL Server uses to store logs. When set, the
           role creates the directory and ensures ownership and
@@ -132,33 +132,37 @@ argument_specs:
           by the Ansible `file` module `mode` parameter. Quote the
           value such as `'755'` so Ansible treats it as a string.
       mssql_pre_input_sql_file:
-        type: raw
+        type: list
+        elements: path
         default: []
         description: >
           SQL script files to input immediately after the role
-          configures SQL Server. Accepts a single file path string or
-          a list of file path strings.
+          configures SQL Server, as a list of file path strings. Use a
+          single-element list for one file.
       mssql_post_input_sql_file:
-        type: raw
+        type: list
+        elements: path
         default: []
         description: >
-          SQL script files to input at the end of the role invocation.
-          Accepts a single file path string or a list of file path
-          strings.
+          SQL script files to input at the end of the role invocation,
+          as a list of file path strings. Use a single-element list
+          for one file.
       mssql_pre_input_sql_content:
-        type: raw
+        type: list
+        elements: str
         default: []
         description: >
           SQL script content to input immediately after the role
-          configures SQL Server. Accepts a single script string or a
-          list of script strings.
+          configures SQL Server, as a list of script strings. Use a
+          single-element list for one script.
       mssql_post_input_sql_content:
-        type: raw
+        type: list
+        elements: str
         default: []
         description: >
           SQL script content to input at the end of the role
-          invocation. Accepts a single script string or a list of
-          script strings.
+          invocation, as a list of script strings. Use a
+          single-element list for one script.
       mssql_debug:
         type: bool
         default: false
@@ -172,12 +176,12 @@ argument_specs:
           Accepts `true`, `false`, or leave unset to leave the current
           setting unchanged.
       mssql_tls_cert:
-        type: str
+        type: path
         description: >
           The certificate file to copy for TLS encryption. Used with
           `mssql_tls_private_key` instead of `mssql_tls_certificates`.
       mssql_tls_private_key:
-        type: str
+        type: path
         description: >
           The private key file to copy for TLS encryption. Used with
           `mssql_tls_cert` instead of `mssql_tls_certificates`.
@@ -397,10 +401,11 @@ argument_specs:
           - asynchronous
           - witness
           - absent
+          - null
         description: >
           The replica type to configure on this host. Exactly one host
           must be `primary`. Required when `mssql_ha_configure` is
-          `true`; leave unset otherwise.
+          `true`; leave unset or null otherwise.
       mssql_ha_endpoint_port:
         type: int
         default: 5022
@@ -462,11 +467,12 @@ argument_specs:
           - ALL
           - READ_ONLY
           - "NO"
+          - null
         description: >
           The `SECONDARY_ROLE (ALLOW_CONNECTIONS)` setting for this
-          replica, or leave unset for the SQL Server default.
+          replica, or leave unset or null for the SQL Server default.
       mssql_ha_ag_read_only_routing_list:
-        type: raw
+        type: str
         description: >
           The `PRIMARY_ROLE (READ_ONLY_ROUTING_LIST)` setting for the
           primary replica. The value must be enclosed in parentheses,
@@ -535,7 +541,7 @@ argument_specs:
           `mssql_ad_sql_user` is created, such as
           `CN=sqluser,CN=Users,DC=DOMAIN,DC=COM`.
       mssql_ad_keytab_file:
-        type: str
+        type: path
         description: >
           A pre-created Kerberos keytab file to copy for SQL Server
           instead of generating one.

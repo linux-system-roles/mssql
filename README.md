@@ -304,11 +304,12 @@ With these variables, enter the path to the files containing SQL scripts.
 * Use `mssql_pre_input_sql_file` to input the SQL file immediately after the role configures SQL Server.
 * Use `mssql_post_input_sql_file` to input the SQL file at the end of the role invocation.
 
-You can set these variables to a list of files, or to a string containing a single file.
+Set these variables to a list of file paths. Use a single-element list
+to input one file.
 
 Default: Not set
 
-Type: `string` or `list`
+Type: `list`
 
 #### mssql_pre_input_sql_content and mssql_post_input_sql_content
 
@@ -317,11 +318,12 @@ With these variables, enter SQL scripts directly.
 * Use `mssql_pre_input_sql_content` to input SQL scripts immediately after the role configures SQL Server.
 * Use `mssql_post_input_sql_content` to input SQL scripts at the end of the role invocation.
 
-You can set these variables to a list of scripts, or to a string containing a single script.
+Set these variables to a list of SQL scripts. Use a single-element list
+to input one script.
 
 Default: Not set
 
-Type: `string` or `list`
+Type: `list`
 
 #### mssql_debug
 
@@ -344,25 +346,27 @@ Type: `bool`
     mssql_version: 2019
     mssql_password: "p@55w0rD"
     mssql_edition: Evaluation
-    mssql_pre_input_sql_file: script0.sql
+    mssql_pre_input_sql_file:
+      - script0.sql
     mssql_post_input_sql_file:
       - script1.sql
       - script2.sql
-    mssql_pre_input_sql_file: |-
-      USE master;
-      IF NOT EXISTS (
-        SELECT name FROM sys.server_principals
-        WHERE name = '<mydomain>\<myADlogin>'
-      )
-      BEGIN
-        PRINT 'A <mydomain>\<myADlogin> login does not exist, creating';
-        CREATE LOGIN [<mydomain>\<myADlogin>] FROM WINDOWS;
-        PRINT 'The <mydomain>\<myADlogin> login created successfully';
-      END
-      ELSE
-      BEGIN
-        PRINT 'A <mydomain>\<myADlogin> login already exists, skipping'
-      END
+    mssql_pre_input_sql_file:
+      - |-
+        USE master;
+        IF NOT EXISTS (
+          SELECT name FROM sys.server_principals
+          WHERE name = '<mydomain>\<myADlogin>'
+        )
+        BEGIN
+          PRINT 'A <mydomain>\<myADlogin> login does not exist, creating';
+          CREATE LOGIN [<mydomain>\<myADlogin>] FROM WINDOWS;
+          PRINT 'The <mydomain>\<myADlogin> login created successfully';
+        END
+        ELSE
+        BEGIN
+          PRINT 'A <mydomain>\<myADlogin> login already exists, skipping'
+        END
     mssql_post_input_sql_file:
       - CREATE DATABASE ExampleDB1
       - |-
@@ -914,7 +918,8 @@ For example, you can write a `create_example_db.sql` SQL script that creates a t
 ```yaml
 - name: Set facts to create a test DB on primary as a pre task
   set_fact:
-    mssql_pre_input_sql_file: create_example_db.sql
+    mssql_pre_input_sql_file:
+      - create_example_db.sql
   when: mssql_ha_replica_type == 'primary'
 
 - name: Run on all hosts to configure HA cluster
