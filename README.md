@@ -61,7 +61,7 @@ This variable is required when you run the role to install SQL Server.
 
 When running this role on a host that has SQL Server installed, the `mssql_password` variable overwrites the existing sa user password to the one that you specified.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -82,7 +82,7 @@ Use one of the following values:
 * A product key in the form `#####-#####-#####-#####-#####`, where `#` is a number or a letter.
   For more information, see [Configure SQL Server settings with environment variables on Linux](https://docs.microsoft.com/en-us/sql/linux/sql-server-linux-configure-environment-variables?view=sql-server-ver16).
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -112,7 +112,7 @@ Type: `list`
 
 Optional: Set this variable to `true` or `false` to enable or disable the SQL agent.
 
-Default: `null`
+Default: Not set
 
 Type: `bool`
 
@@ -136,7 +136,7 @@ When set to `false`, the role applies the following settings:
 
 For more details, see SQL Server and Forced Unit Access (FUA) I/O subsystem capability at [Performance best practices and configuration guidelines for SQL Server on Linux](https://docs.microsoft.com/en-us/sql/linux/sql-server-linux-performance-best-practices?view=sql-server-ver15).
 
-Default: `null`
+Default: Not set
 
 Type: `bool`
 
@@ -176,7 +176,7 @@ Use these variables to manage SQL Server version.
 
 #### mssql_version
 
-The version of the SQL Server to configure.
+The version of the SQL Server to configure, as an integer such as `2022`.
 
 The role currently supports installing and configuring SQL Server versions 2017, 2019, 2022, and 2025.
 
@@ -189,7 +189,7 @@ The SQL Server versions supported depend on the managed node platform:
 * EL 9 supports 2022 and 2025.
 * EL 10 supports 2025 only.
 
-Default: `null`
+Default: Not set
 
 Type: `int`
 
@@ -304,11 +304,12 @@ With these variables, enter the path to the files containing SQL scripts.
 * Use `mssql_pre_input_sql_file` to input the SQL file immediately after the role configures SQL Server.
 * Use `mssql_post_input_sql_file` to input the SQL file at the end of the role invocation.
 
-You can set these variables to a list of files, or to a string containing a single file.
+Set these variables to a list of file paths. Use a single-element list
+to input one file.
 
-Default: `null`
+Default: Not set
 
-Type: `string` or `list`
+Type: `list`
 
 #### mssql_pre_input_sql_content and mssql_post_input_sql_content
 
@@ -317,11 +318,12 @@ With these variables, enter SQL scripts directly.
 * Use `mssql_pre_input_sql_content` to input SQL scripts immediately after the role configures SQL Server.
 * Use `mssql_post_input_sql_content` to input SQL scripts at the end of the role invocation.
 
-You can set these variables to a list of scripts, or to a string containing a single script.
+Set these variables to a list of SQL scripts. Use a single-element list
+to input one script.
 
-Default: `null`
+Default: Not set
 
-Type: `string` or `list`
+Type: `list`
 
 #### mssql_debug
 
@@ -344,25 +346,27 @@ Type: `bool`
     mssql_version: 2019
     mssql_password: "p@55w0rD"
     mssql_edition: Evaluation
-    mssql_pre_input_sql_file: script0.sql
+    mssql_pre_input_sql_file:
+      - script0.sql
     mssql_post_input_sql_file:
       - script1.sql
       - script2.sql
-    mssql_pre_input_sql_file: |-
-      USE master;
-      IF NOT EXISTS (
-        SELECT name FROM sys.server_principals
-        WHERE name = '<mydomain>\<myADlogin>'
-      )
-      BEGIN
-        PRINT 'A <mydomain>\<myADlogin> login does not exist, creating';
-        CREATE LOGIN [<mydomain>\<myADlogin>] FROM WINDOWS;
-        PRINT 'The <mydomain>\<myADlogin> login created successfully';
-      END
-      ELSE
-      BEGIN
-        PRINT 'A <mydomain>\<myADlogin> login already exists, skipping'
-      END
+    mssql_pre_input_sql_file:
+      - |-
+        USE master;
+        IF NOT EXISTS (
+          SELECT name FROM sys.server_principals
+          WHERE name = '<mydomain>\<myADlogin>'
+        )
+        BEGIN
+          PRINT 'A <mydomain>\<myADlogin> login does not exist, creating';
+          CREATE LOGIN [<mydomain>\<myADlogin>] FROM WINDOWS;
+          PRINT 'The <mydomain>\<myADlogin> login created successfully';
+        END
+        ELSE
+        BEGIN
+          PRINT 'A <mydomain>\<myADlogin> login already exists, skipping'
+        END
     mssql_post_input_sql_file:
       - CREATE DATABASE ExampleDB1
       - |-
@@ -393,7 +397,7 @@ Optional: Use these variables to install additional packages to SQL Server host.
 
 Set this variable to `true` or `false` to install or remove the `mssql-server-fts` package that provides full-text search.
 
-Default: `null`
+Default: Not set
 
 Type: `bool`
 
@@ -401,7 +405,7 @@ Type: `bool`
 
 Set this variable to `true` or `false` to install or remove the `powershell` package that provides PowerShell.
 
-Default: `null`
+Default: Not set
 
 Type: `bool`
 
@@ -464,7 +468,7 @@ When defined, the role creates the provided directory and ensures correct permis
 
 Note that if you change this path, the previously used directory and all it's content remains at the original path.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -485,7 +489,7 @@ When defined, the role creates the provided directory and ensures correct permis
 
 Note that if you change this path, the previously used directory and all it's content remains at the original path.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -515,7 +519,7 @@ If you do not define this variable when installing SQL Server, the role configur
 
 If you do not define this variable when configuring running SQL Server, the role does not change the IP address setting on SQL Server.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -588,7 +592,7 @@ When set to `true`, the role performs the following tasks:
 When set to `false`, the role configures SQL Server to not use TLS encryption.
 The role does not remove the existing certificate and private key files if this variable is set to `false`.
 
-Default: `null`
+Default: Not set
 
 Type: `bool`
 
@@ -624,7 +628,7 @@ It is assumed you have a CA that can issue these files.
 
 When you use these variables, the role copies TLS cert and private key files to SQL Server and configures SQL Server to use these files to encrypt connections.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -644,7 +648,7 @@ Type: `bool`
 
 #### mssql_tls_version
 
-TLS version to use.
+TLS version to use, as a number such as `1.2`.
 
 Default: `1.2`
 
@@ -830,7 +834,7 @@ See [Configure read-only routing for an Always On availability group](https://le
 
 Example values: `('node-2','node-3')` or `(('node-2','node-3'),node-4)`
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -851,7 +855,7 @@ Type: `int`
 
 The name of the certificate used to secure transactions between members of an Always On availability group.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -859,7 +863,7 @@ Type: `string`
 
 The password to set for the master key used with the certificate.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -867,7 +871,7 @@ Type: `string`
 
 The password to set for the private key used with the certificate.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -883,7 +887,7 @@ Type: `bool`
 
 The name of the endpoint to be configured.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -891,7 +895,7 @@ Type: `string`
 
 The name of the availability group to be configured.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -914,7 +918,8 @@ For example, you can write a `create_example_db.sql` SQL script that creates a t
 ```yaml
 - name: Set facts to create a test DB on primary as a pre task
   set_fact:
-    mssql_pre_input_sql_file: create_example_db.sql
+    mssql_pre_input_sql_file:
+      - create_example_db.sql
   when: mssql_ha_replica_type == 'primary'
 
 - name: Run on all hosts to configure HA cluster
@@ -979,7 +984,7 @@ The role creates an availability group listener using the following values:
 * The IP address provided with the `mssql_ha_virtual_ip` variable
 * The `255.255.255.0` subnet mask
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -988,7 +993,7 @@ Type: `string`
 The user created for Pacemaker in SQL Server.
 This user is used by the SQL Server Pacemaker resource agent to connect to SQL Server to perform regular database health checks and manage state transitions from replica to primary when needed.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -996,7 +1001,7 @@ Type: `string`
 
 The password for the mssql_ha_login user in SQL Server.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -1590,7 +1595,7 @@ A keytab file must be pre-created on AD Server as per [Tutorial: Use Active Dire
 
 For an example playbook, see [Configuring AD integration with a pre-created keytab file](#configuring-ad-integration-with-a-pre-created-keytab-file).
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -1613,7 +1618,7 @@ Type: `bool`
 User to be created in SQL Server and used for authentication.
 The role configures this user with `Kerberos AES 128 bit encryption` and `Kerberos AES 256 bit encryption` enabled.
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
@@ -1623,7 +1628,7 @@ Password to be set for the [mssql_ad_sql_user](#mssql_ad_sql_user) user.
 
 This variable is not required when using [mssql_ad_keytab_file](#mssql_ad_keytab_file).
 
-Default: `null`
+Default: Not set
 
 Type: `string`
 
