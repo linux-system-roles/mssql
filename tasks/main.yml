@@ -433,7 +433,9 @@
         - "{{ ansible_failed_result.stdout_lines }}"
 
 - name: Ensure the directory and permissions for datadir and logdir
-  when: item.path | length > 0
+  when:
+    - item.path is not none
+    - item.path | length > 0
   loop:
     - path: "{{ mssql_datadir | d('') }}"
       mode: "{{ mssql_datadir_mode }}"
