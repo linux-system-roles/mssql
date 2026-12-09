@@ -46,6 +46,54 @@
                   got {{ ansible_failed_result | default({}) | to_json }}
 
         # ====================================================
+        - name: Verify that null mssql_version behaves like unset
+          block:
+            - name: Run role with mssql_version set to null
+              ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+              vars:
+                mssql_version: null
+          rescue:
+            - name: Mark null mssql_version accepted as unset
+              ansible.builtin.set_fact:
+                __invalid_input_version_null_ok: true
+              when: >-
+                'You must accept EULA' in
+                (ansible_failed_result | default({}) | to_json) or
+                'does not support running against RHEL or CentOS 10' in
+                (ansible_failed_result | default({}) | to_json)
+
+        - name: Assert null mssql_version was accepted as unset
+          ansible.builtin.assert:
+            that:
+              - __invalid_input_version_null_ok | default(false)
+            fail_msg: >-
+              mssql_version set to null must behave like an unset
+              variable, not fail validation
+
+        - name: Verify that null mssql_ha_replica_type behaves like unset
+          block:
+            - name: Run role with mssql_ha_replica_type set to null
+              ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+              vars:
+                mssql_ha_replica_type: null
+          rescue:
+            - name: Mark null mssql_ha_replica_type accepted as unset
+              ansible.builtin.set_fact:
+                __invalid_input_replica_null_ok: true
+              when: >-
+                'You must accept EULA' in
+                (ansible_failed_result | default({}) | to_json) or
+                'does not support running against RHEL or CentOS 10' in
+                (ansible_failed_result | default({}) | to_json)
+
+        - name: Assert null mssql_ha_replica_type was accepted as unset
+          ansible.builtin.assert:
+            that:
+              - __invalid_input_replica_null_ok | default(false)
+            fail_msg: >-
+              mssql_ha_replica_type set to null must behave like an
+              unset variable, not fail validation
+
         # Section 2: argument_specs validation (Ansible 2.11+)
         # ====================================================
         - name: Run argument specs validation tests
@@ -299,6 +347,7 @@
         # Section 3: assert_role_vars validation (all versions)
         # ====================================================
         - name: Assert rejects mssql_version as a dict
+          when: ansible_version.full is version('2.11', '>=')
           block:
             - name: Run role with mssql_version as a dict
               ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
@@ -310,10 +359,12 @@
               ansible.builtin.set_fact:
                 __invalid_input_version_dict_failed: true
               when: >-
-                'mssql_version must be a string or integer, got dict' in
+                'mssql_version' in __invalid_input_failure_messages and
+                'unable to convert to int' in
                 __invalid_input_failure_messages
 
         - name: Assert mssql_version as dict was rejected
+          when: ansible_version.full is version('2.11', '>=')
           ansible.builtin.assert:
             that:
               - __invalid_input_version_dict_failed | default(false)
@@ -333,9 +384,10 @@
                 __invalid_input_sql_agent_string_failed: true
               when: >-
                 'mssql_enable_sql_agent must be null or a boolean' in
-                __invalid_input_failure_messages and
-                ('got str' in __invalid_input_failure_messages or
-                 'got AnsibleUnsafeText' in __invalid_input_failure_messages)
+                __invalid_input_failure_messages or
+                ('mssql_enable_sql_agent' in __invalid_input_failure_messages and
+                 'unable to convert to bool' in
+                 __invalid_input_failure_messages)
 
         - name: Assert mssql_enable_sql_agent as string was rejected
           ansible.builtin.assert:
@@ -357,9 +409,10 @@
                 __invalid_input_install_fts_string_failed: true
               when: >-
                 'mssql_install_fts must be null or a boolean' in
-                __invalid_input_failure_messages and
-                ('got str' in __invalid_input_failure_messages or
-                 'got AnsibleUnsafeText' in __invalid_input_failure_messages)
+                __invalid_input_failure_messages or
+                ('mssql_install_fts' in __invalid_input_failure_messages and
+                 'unable to convert to bool' in
+                 __invalid_input_failure_messages)
 
         - name: Assert mssql_install_fts as string was rejected
           ansible.builtin.assert:
@@ -381,7 +434,11 @@
                 __invalid_input_install_powershell_int_failed: true
               when: >-
                 'mssql_install_powershell must be null or a boolean, got int' in
-                __invalid_input_failure_messages
+                __invalid_input_failure_messages or
+                ('mssql_install_powershell' in
+                 __invalid_input_failure_messages and
+                 'unable to convert to bool' in
+                 __invalid_input_failure_messages)
 
         - name: Assert mssql_install_powershell as integer was rejected
           ansible.builtin.assert:
@@ -403,9 +460,11 @@
                 __invalid_input_tune_fua_string_failed: true
               when: >-
                 'mssql_tune_for_fua_storage must be null or a boolean' in
-                __invalid_input_failure_messages and
-                ('got str' in __invalid_input_failure_messages or
-                 'got AnsibleUnsafeText' in __invalid_input_failure_messages)
+                __invalid_input_failure_messages or
+                ('mssql_tune_for_fua_storage' in
+                 __invalid_input_failure_messages and
+                 'unable to convert to bool' in
+                 __invalid_input_failure_messages)
 
         - name: Assert mssql_tune_for_fua_storage as string was rejected
           ansible.builtin.assert:
@@ -427,9 +486,10 @@
                 __invalid_input_tls_enable_string_failed: true
               when: >-
                 'mssql_tls_enable must be null or a boolean' in
-                __invalid_input_failure_messages and
-                ('got str' in __invalid_input_failure_messages or
-                 'got AnsibleUnsafeText' in __invalid_input_failure_messages)
+                __invalid_input_failure_messages or
+                ('mssql_tls_enable' in __invalid_input_failure_messages and
+                 'unable to convert to bool' in
+                 __invalid_input_failure_messages)
 
         - name: Assert mssql_tls_enable as string was rejected
           ansible.builtin.assert:
@@ -450,7 +510,7 @@
               ansible.builtin.set_fact:
                 __invalid_input_pre_sql_file_int_failed: true
               when: >-
-                'mssql_pre_input_sql_file must be a string or list of strings, got int' in
+                'mssql_pre_input_sql_file must be a list of strings, got int' in
                 __invalid_input_failure_messages
 
         - name: Assert mssql_pre_input_sql_file as integer was rejected
@@ -472,7 +532,7 @@
               ansible.builtin.set_fact:
                 __invalid_input_post_sql_file_int_failed: true
               when: >-
-                'mssql_post_input_sql_file must be a string or list of strings, got int' in
+                'mssql_post_input_sql_file must be a list of strings, got int' in
                 __invalid_input_failure_messages
 
         - name: Assert mssql_post_input_sql_file as integer was rejected
@@ -494,7 +554,7 @@
               ansible.builtin.set_fact:
                 __invalid_input_pre_sql_content_int_failed: true
               when: >-
-                'mssql_pre_input_sql_content must be a string or list of strings, got int' in
+                'mssql_pre_input_sql_content must be a list of strings, got int' in
                 __invalid_input_failure_messages
 
         - name: Assert mssql_pre_input_sql_content as integer was rejected
@@ -516,7 +576,7 @@
               ansible.builtin.set_fact:
                 __invalid_input_post_sql_content_int_failed: true
               when: >-
-                'mssql_post_input_sql_content must be a string or list of strings, got int' in
+                'mssql_post_input_sql_content must be a list of strings, got int' in
                 __invalid_input_failure_messages
 
         - name: Assert mssql_post_input_sql_content as integer was rejected
@@ -527,7 +587,52 @@
               assert_role_vars should reject
               mssql_post_input_sql_content when given an integer value
 
+        - name: Assert rejects mssql_pre_input_sql_file as a string
+          block:
+            - name: Run role with mssql_pre_input_sql_file as a string
+              ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+              vars:
+                mssql_pre_input_sql_file: sql_script.sql
+          rescue:
+            - name: Mark mssql_pre_input_sql_file string rejected
+              ansible.builtin.set_fact:
+                __invalid_input_pre_sql_file_string_failed: true
+              when: >-
+                'mssql_pre_input_sql_file must be a list of strings' in
+                __invalid_input_failure_messages
+
+        - name: Assert mssql_pre_input_sql_file as string was rejected
+          ansible.builtin.assert:
+            that:
+              - __invalid_input_pre_sql_file_string_failed | default(false)
+            fail_msg: >-
+              assert_role_vars should reject mssql_pre_input_sql_file
+              when given a string value
+
+        - name: Assert rejects mssql_post_input_sql_content as a string
+          block:
+            - name: Run role with mssql_post_input_sql_content as a string
+              ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+              vars:
+                mssql_post_input_sql_content: USE master;
+          rescue:
+            - name: Mark mssql_post_input_sql_content string rejected
+              ansible.builtin.set_fact:
+                __invalid_input_post_sql_content_string_failed: true
+              when: >-
+                'mssql_post_input_sql_content must be a list of strings' in
+                __invalid_input_failure_messages
+
+        - name: Assert mssql_post_input_sql_content as string was rejected
+          ansible.builtin.assert:
+            that:
+              - __invalid_input_post_sql_content_string_failed | default(false)
+            fail_msg: >-
+              assert_role_vars should reject mssql_post_input_sql_content
+              when given a string value
+
         - name: Assert rejects mssql_tls_version as a list
+          when: ansible_version.full is version('2.11', '>=')
           block:
             - name: Run role with mssql_tls_version as a list
               ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
@@ -539,10 +644,12 @@
               ansible.builtin.set_fact:
                 __invalid_input_tls_version_list_failed: true
               when: >-
-                'mssql_tls_version must be a string or number, got list' in
+                'mssql_tls_version' in __invalid_input_failure_messages and
+                'unable to convert to float' in
                 __invalid_input_failure_messages
 
         - name: Assert mssql_tls_version as list was rejected
+          when: ansible_version.full is version('2.11', '>=')
           ansible.builtin.assert:
             that:
               - __invalid_input_tls_version_list_failed | default(false)
@@ -561,9 +668,11 @@
               ansible.builtin.set_fact:
                 __invalid_input_replica_type_int_failed: true
               when: >-
-                'mssql_ha_replica_type must be null or one of' in
-                __invalid_input_failure_messages and
-                'got int' in
+                ('mssql_ha_replica_type must be null or one of' in
+                 __invalid_input_failure_messages and
+                 'got int' in
+                 __invalid_input_failure_messages) or
+                'value of mssql_ha_replica_type must be one of' in
                 __invalid_input_failure_messages
 
         - name: Assert mssql_ha_replica_type as integer was rejected
@@ -586,9 +695,9 @@
                 __invalid_input_replica_type_choice_failed: true
               when: >-
                 'mssql_ha_replica_type must be null or one of' in
-                __invalid_input_failure_messages and
-                ('got str' in __invalid_input_failure_messages or
-                 'got AnsibleUnicode' in __invalid_input_failure_messages)
+                __invalid_input_failure_messages or
+                'value of mssql_ha_replica_type must be one of' in
+                __invalid_input_failure_messages
 
         - name: Assert invalid mssql_ha_replica_type was rejected
           ansible.builtin.assert:
@@ -609,10 +718,12 @@
               ansible.builtin.set_fact:
                 __invalid_input_secondary_role_choice_failed: true
               when: >-
-                'mssql_ha_ag_secondary_role_allow_connections must be null or one of' in
-                __invalid_input_failure_messages and
-                ('got str' in __invalid_input_failure_messages or
-                 'got AnsibleUnicode' in __invalid_input_failure_messages)
+                'mssql_ha_ag_secondary_role_allow_connections must be
+                null or one of' in
+                __invalid_input_failure_messages or
+                'value of mssql_ha_ag_secondary_role_allow_connections
+                must be one of' in
+                __invalid_input_failure_messages
 
         - name: Assert invalid secondary role allow connections was rejected
           ansible.builtin.assert:

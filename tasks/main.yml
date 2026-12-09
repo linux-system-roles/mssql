@@ -26,7 +26,9 @@
 
     - name: Link the deprecated mssql_input_sql_file fact
       set_fact:
-        mssql_post_input_sql_file: "{{ mssql_input_sql_file }}"
+        mssql_post_input_sql_file: "{{ [mssql_input_sql_file]
+          if mssql_input_sql_file is string
+          else mssql_input_sql_file }}"
 
 - name: Link the deprecated mssql_ha_listener_port fact
   when: mssql_ha_listener_port is defined
@@ -197,7 +199,7 @@
       to true to upgrade or not set the mssql_version variable"
   when:
     - not mssql_upgrade
-    - mssql_version is not none
+    - mssql_version | d(none) is not none
     - __mssql_current_version is defined
     - mssql_version | int > __mssql_current_version | int
 
@@ -205,12 +207,12 @@
   set_fact:
     mssql_version: "{{ __mssql_current_version }}"
   when:
-    - mssql_version is none
+    - mssql_version | d(none) is none
     - __mssql_current_version is defined
 
 - name: Verify if the mssql_version variable is provided correctly
   assert:
-    that: mssql_version | int in __mssql_supported_versions
+    that: mssql_version | d(none) | int in __mssql_supported_versions
     fail_msg: >-
       You must set the mssql_version variable to one of
       {{ __mssql_supported_versions | join(", ") }}
@@ -394,8 +396,8 @@
   when: not __mssql_is_setup
   assert:
     that:
-      - mssql_password is not none
-      - mssql_edition is not none
+      - mssql_password | d(none) is not none
+      - mssql_edition | d(none) is not none
     fail_msg:
       - "You must define the following variables to set up MSSQL:"
       - "mssql_password"
@@ -433,12 +435,14 @@
         - "{{ ansible_failed_result.stdout_lines }}"
 
 - name: Ensure the directory and permissions for datadir and logdir
-  when: item.path is not none
+  when:
+    - item.path is not none
+    - item.path | length > 0
   loop:
-    - path: "{{ mssql_datadir }}"
+    - path: "{{ mssql_datadir | d('') }}"
       mode: "{{ mssql_datadir_mode }}"
       setting: defaultdatadir
-    - path: "{{ mssql_logdir }}"
+    - path: "{{ mssql_logdir | d('') }}"
       mode: "{{ mssql_logdir_mode }}"
       setting: defaultlogdir
   include_tasks: configure_storage_paths.yml
@@ -575,7 +579,7 @@
     ACCEPT_EULA: Y
 
 - name: Configure TLS encryption
-  when: mssql_tls_enable is not none
+  when: mssql_tls_enable | d(none) is not none
   block:
     - name: >-
         Create certificate and private_key files and set mssql_tls_cert
@@ -618,15 +622,15 @@
         src: "{{ item }}"
         remote_src: "{{ mssql_tls_remote_src }}"
         dest: >-
-          /etc/pki/tls/{{ 'certs' if item == mssql_tls_cert
+          /etc/pki/tls/{{ 'certs' if item == mssql_tls_cert | d(none)
           else 'private' }}/{{ item | basename }}
         owner: mssql
         group: mssql
         mode: "0600"
         force: "{{ mssql_tls_force }}"
       with_items:
-        - "{{ mssql_tls_cert }}"
-        - "{{ mssql_tls_private_key }}"
+        - "{{ mssql_tls_cert | d(none) }}"
+        - "{{ mssql_tls_private_key | d(none) }}"
 
     - name: Configure the tlscert setting
       include_tasks: mssql_conf_setting.yml
@@ -689,7 +693,7 @@
 - name: Set a new password for the MSSQL sa user
   when:
     - __mssql_conf_setup is skipped
-    - mssql_password is not none
+    - mssql_password | d(none) is not none
   block:
     - name: Prepare MSSQL and facts for logging in
       include_tasks: verify_password.yml
@@ -747,28 +751,18 @@
               not "Unable to set the system administrator password. Please
               consult the ERRORLOG" in __mssql_set_ha_password.stdout
 
-# Input files var as list even when provided as a string
 # Keep these 2 tasks after setting password
 - name: Pre-input SQL script files to SQL Server
   vars:
-    __mssql_sql_files_to_input: "{{
-      mssql_pre_input_sql_file
-      if mssql_pre_input_sql_file | type_debug == 'list'
-      else
-      [mssql_pre_input_sql_file] }}"
+    __mssql_sql_files_to_input: "{{ mssql_pre_input_sql_file }}"
   include_tasks: input_sql_files.yml
   when:
     - __mssql_is_booted | bool
     - mssql_pre_input_sql_file != []
 
-# Input content as list even when provided as a string
 - name: Pre-input SQL script contents to SQL Server
   vars:
-    __mssql_sql_content_to_input: "{{
-      mssql_pre_input_sql_content
-      if mssql_pre_input_sql_content | type_debug == 'list'
-      else
-      [mssql_pre_input_sql_content] }}"
+    __mssql_sql_content_to_input: "{{ mssql_pre_input_sql_content }}"
   include_tasks: input_sql_files.yml
   when:
     - __mssql_is_booted | bool
@@ -777,7 +771,7 @@
 - name: Set a new edition for MSSQL
   when:
     - __mssql_conf_setup is skipped
-    - mssql_edition is not none
+    - mssql_edition | d(none) is not none
   block:
     - name: Check if the set edition matches the existing edition
       shell: |
@@ -834,7 +828,7 @@
   vars:
     __mssql_conf_setting: "network ipaddress"
     __mssql_conf_setting_value: "{{ mssql_ip_address }}"
-  when: mssql_ip_address is not none
+  when: mssql_ip_address | d(none) is not none
 
 - name: Register the previous tcpport setting
   when: mssql_manage_firewall | bool
@@ -886,23 +880,23 @@
   vars:
     __mssql_conf_setting: "sqlagent enabled"
     __mssql_conf_setting_value: "{{ mssql_enable_sql_agent }}"
-  when: mssql_enable_sql_agent is not none
+  when: mssql_enable_sql_agent | d(none) is not none
 
 - name: Ensure the package {{ __mssql_server_fts_packages }}
   package:
     name: "{{ __mssql_server_fts_packages }}"
     state: "{{ mssql_install_fts | ternary('present', 'absent') }}"
-  when: mssql_install_fts is not none
+  when: mssql_install_fts | d(none) is not none
   notify: Restart the mssql-server service
 
 - name: Ensure the package {{ __mssql_powershell_packages }}
   package:
     name: "{{ __mssql_powershell_packages }}"
     state: "{{ mssql_install_powershell | ternary('present', 'absent') }}"
-  when: mssql_install_powershell is not none
+  when: mssql_install_powershell | d(none) is not none
 
 - name: Tune MSSQL for FUA-capable storage
-  when: mssql_tune_for_fua_storage is not none
+  when: mssql_tune_for_fua_storage | d(none) is not none
   block:
     - name: Check if the 3979 trace flag is enabled
       command: grep '^traceflag[0-9] = ' {{ __mssql_conf_path }}
@@ -944,7 +938,7 @@
     - name: Verify that ad_integration_realm variable is provided
       when:
         - mssql_ad_join | bool
-        - mssql_ad_keytab_file is none
+        - mssql_ad_keytab_file | d(none) is none
       assert:
         that: ad_integration_realm is defined
         fail_msg: You must provide the ad_integration_realm variable
@@ -959,7 +953,7 @@
       when: mssql_ad_join | bool
 
     - name: Ensure AD user and create keytab file
-      when: mssql_ad_keytab_file is none
+      when: mssql_ad_keytab_file | d(none) is none
       block:
         - name: Ensure adutil and krb5-workstation
           package:
@@ -1124,7 +1118,7 @@
           notify: Restart the mssql-server service
 
     - name: Fetch keytab file to host
-      when: mssql_ad_keytab_file is not none
+      when: mssql_ad_keytab_file | d(none) is not none
       copy:
         src: "{{ mssql_ad_keytab_file }}"
         remote_src: "{{ mssql_ad_keytab_remote_src }}"
@@ -1143,7 +1137,7 @@
       include_tasks: mssql_conf_setting.yml
       vars:
         __mssql_conf_setting: network privilegedadaccount
-        __mssql_conf_setting_value: "{{ mssql_ad_sql_user }}"
+        __mssql_conf_setting_value: "{{ mssql_ad_sql_user | d('') }}"
   rescue:
     - name: Print output of failed task
       when: item | length > 0
@@ -1547,25 +1541,15 @@
 - name: Flush handlers prior to inputting post SQL scripts
   meta: flush_handlers
 
-# Input files var as list even when provided as a string
 - name: Post-input SQL scripts to SQL Server
   vars:
-    __mssql_sql_files_to_input: "{{
-      mssql_post_input_sql_file
-      if mssql_post_input_sql_file | type_debug == 'list'
-      else
-      [mssql_post_input_sql_file] }}"
+    __mssql_sql_files_to_input: "{{ mssql_post_input_sql_file }}"
   include_tasks: input_sql_files.yml
   when: mssql_post_input_sql_file != []
 
-# Input content as list even when provided as a string
 - name: Post-input SQL scripts to SQL Server
   vars:
-    __mssql_sql_content_to_input: "{{
-      mssql_post_input_sql_content
-      if mssql_post_input_sql_content | type_debug == 'list'
-      else
-      [mssql_post_input_sql_content] }}"
+    __mssql_sql_content_to_input: "{{ mssql_post_input_sql_content }}"
   include_tasks: input_sql_files.yml
   when: mssql_post_input_sql_content != []
 

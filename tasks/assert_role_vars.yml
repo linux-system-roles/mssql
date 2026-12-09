@@ -1,18 +1,5 @@
 # SPDX-License-Identifier: MIT
 ---
-- name: Assert mssql_version is a string or integer
-  ansible.builtin.assert:
-    that:
-      - >-
-        mssql_version is string
-        or mssql_version | type_debug == 'int'
-    fail_msg: >-
-      mssql_version must be a string or integer,
-      got {{ mssql_version | type_debug }}
-  when:
-    - mssql_version is defined
-    - mssql_version is not none
-
 - name: Assert optional boolean variables are null or a boolean
   ansible.builtin.assert:
     that:
@@ -29,17 +16,18 @@
     - mssql_install_powershell
     - mssql_tune_for_fua_storage
     - mssql_tls_enable
+  when: vars[item] is defined
 
-- name: Assert SQL input variables are a string or list of strings
+- name: Assert SQL input variables are a list of strings
   ansible.builtin.assert:
     that:
       - >-
-        lookup('vars', item) is string
-        or (lookup('vars', item) is sequence
-            and lookup('vars', item) is not mapping
-            and lookup('vars', item) | reject('string') | list | length == 0)
+        lookup('vars', item) is sequence
+        and lookup('vars', item) is not mapping
+        and lookup('vars', item) is not string
+        and lookup('vars', item) | reject('string') | list | length == 0
     fail_msg: >-
-      {{ item }} must be a string or list of strings,
+      {{ item }} must be a list of strings,
       got {{ lookup('vars', item) | type_debug }}
   loop:
     - mssql_pre_input_sql_file
@@ -48,25 +36,13 @@
     - mssql_post_input_sql_content
   when: lookup('vars', item) is defined
 
-- name: Assert mssql_tls_version is a string or number
-  ansible.builtin.assert:
-    that:
-      - >-
-        mssql_tls_version is string
-        or mssql_tls_version | type_debug == 'int'
-        or mssql_tls_version | type_debug == 'float'
-    fail_msg: >-
-      mssql_tls_version must be a string or number,
-      got {{ mssql_tls_version | type_debug }}
-  when: mssql_tls_version is defined
-
 - name: Assert mssql_ha_replica_type is null or a valid replica type
   ansible.builtin.assert:
     that:
       - >-
-        mssql_ha_replica_type in __mssql_ha_replica_types_all
+        mssql_ha_replica_type | d(none) in __mssql_ha_replica_types_all
         or ((not mssql_ha_configure | bool)
-            and (mssql_ha_replica_type is none))
+            and (mssql_ha_replica_type | d(none) is none))
     fail_msg: >-
       {{ 'You must set the mssql_ha_replica_type variable to one of '
       ~ (__mssql_ha_replica_types_all | join(', '))
@@ -79,7 +55,7 @@
   ansible.builtin.assert:
     that:
       - >-
-        (mssql_ha_ag_secondary_role_allow_connections is none)
+        (mssql_ha_ag_secondary_role_allow_connections | d(none) is none)
         or (mssql_ha_ag_secondary_role_allow_connections in
             ['ALL', 'READ_ONLY', 'NO'])
     fail_msg: >-
