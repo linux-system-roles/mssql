@@ -546,7 +546,7 @@ Server.</p>
 <p>When running this role on a host that has SQL Server installed, the
 <code>mssql_password</code> variable overwrites the existing sa user
 password to the one that you specified.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_edition">mssql_edition</h3>
 <p>The edition of SQL Server to install.</p>
@@ -566,7 +566,7 @@ number or a letter. For more information, see <a
 href="https://docs.microsoft.com/en-us/sql/linux/sql-server-linux-configure-environment-variables?view=sql-server-ver16">Configure
 SQL Server settings with environment variables on Linux</a>.</li>
 </ul>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_tools_versions">mssql_tools_versions</h3>
 <p>List of versions of SQL Tools package (mssql-tools) to install and
@@ -596,7 +596,7 @@ href="#mssql_tls_self_sign">mssql_tls_self_sign</a> to
 <h3 id="mssql_enable_sql_agent">mssql_enable_sql_agent</h3>
 <p>Optional: Set this variable to <code>true</code> or
 <code>false</code> to enable or disable the SQL agent.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>bool</code></p>
 <h3 id="mssql_tune_for_fua_storage">mssql_tune_for_fua_storage</h3>
 <p>Optional: Set this variable to <code>true</code> or
@@ -630,7 +630,7 @@ subsystem capability at <a
 href="https://docs.microsoft.com/en-us/sql/linux/sql-server-linux-performance-best-practices?view=sql-server-ver15">Performance
 best practices and configuration guidelines for SQL Server on
 Linux</a>.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>bool</code></p>
 <h2 id="general-settings-example-playbooks">General Settings Example
 Playbooks</h2>
@@ -665,7 +665,8 @@ versions 2017, 2019, 2022, and 2025.</li>
 </ul>
 <h2 id="managing-version-variables">Managing Version Variables</h2>
 <h3 id="mssql_version">mssql_version</h3>
-<p>The version of the SQL Server to configure.</p>
+<p>The version of the SQL Server to configure, as an integer such as
+<code>2022</code>.</p>
 <p>The role currently supports installing and configuring SQL Server
 versions 2017, 2019, 2022, and 2025.</p>
 <p>If unset, the role sets the variable to the currently installed SQL
@@ -678,7 +679,7 @@ platform:</p>
 <li>EL 9 supports 2022 and 2025.</li>
 <li>EL 10 supports 2025 only.</li>
 </ul>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>int</code></p>
 <h3 id="mssql_upgrade">mssql_upgrade</h3>
 <p>Optional: If you want to upgrade your SQL Server, set this variable
@@ -802,10 +803,10 @@ immediately after the role configures SQL Server.</li>
 <li>Use <code>mssql_post_input_sql_file</code> to input the SQL file at
 the end of the role invocation.</li>
 </ul>
-<p>You can set these variables to a list of files, or to a string
-containing a single file.</p>
-<p>Default: <code>null</code></p>
-<p>Type: <code>string</code> or <code>list</code></p>
+<p>Set these variables to a list of file paths. Use a single-element
+list to input one file.</p>
+<p>Default: Not set</p>
+<p>Type: <code>list</code></p>
 <h3
 id="mssql_pre_input_sql_content-and-mssql_post_input_sql_content">mssql_pre_input_sql_content
 and mssql_post_input_sql_content</h3>
@@ -816,10 +817,10 @@ immediately after the role configures SQL Server.</li>
 <li>Use <code>mssql_post_input_sql_content</code> to input SQL scripts
 at the end of the role invocation.</li>
 </ul>
-<p>You can set these variables to a list of scripts, or to a string
-containing a single script.</p>
-<p>Default: <code>null</code></p>
-<p>Type: <code>string</code> or <code>list</code></p>
+<p>Set these variables to a list of SQL scripts. Use a single-element
+list to input one script.</p>
+<p>Default: Not set</p>
+<p>Type: <code>list</code></p>
 <h3 id="mssql_debug">mssql_debug</h3>
 <p>Whether to print the output of sqlcmd commands when inputting T-SQL
 statements and procedures.</p>
@@ -838,43 +839,45 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_version</span><span class="kw">:</span><span class="at"> </span><span class="dv">2019</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_password</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;p@55w0rD&quot;</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_edition</span><span class="kw">:</span><span class="at"> Evaluation</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_pre_input_sql_file</span><span class="kw">:</span><span class="at"> script0.sql</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_post_input_sql_file</span><span class="kw">:</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> script1.sql</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> script2.sql</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="fu">    mssql_pre_input_sql_file</span><span class="kw">: </span><span class="ch">|-</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      USE master;</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>      IF NOT EXISTS (</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        SELECT name FROM sys.server_principals</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        WHERE name = &#39;&lt;mydomain&gt;\&lt;myADlogin&gt;&#39;</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>      BEGIN</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        PRINT &#39;A &lt;mydomain&gt;\&lt;myADlogin&gt; login does not exist, creating&#39;;</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        CREATE LOGIN [&lt;mydomain&gt;\&lt;myADlogin&gt;] FROM WINDOWS;</span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        PRINT &#39;The &lt;mydomain&gt;\&lt;myADlogin&gt; login created successfully&#39;;</span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>      END</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>      ELSE</span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>      BEGIN</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        PRINT &#39;A &lt;mydomain&gt;\&lt;myADlogin&gt; login already exists, skipping&#39;</span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>      END</span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_post_input_sql_file</span><span class="kw">:</span></span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> CREATE DATABASE ExampleDB1</span></span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="kw">      - </span><span class="ch">|-</span></span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        IF NOT EXISTS(</span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>          SELECT name</span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>          FROM sys.databases</span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>          WHERE name = &#39;ExampleDB2&#39;</span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        BEGIN</span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>          PRINT &#39;Creating the ExampleDB2 database&#39;;</span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>          CREATE DATABASE ExampleDB2;</span>
-<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>          PRINT &#39;The ExampleDB2 database created successfully&#39;;</span>
-<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>        END</span>
-<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>        ELSE</span>
-<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>        BEGIN</span>
-<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>          PRINT &#39;The ExampleDB2 database already exists, skipping&#39;;</span>
-<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>        END</span>
-<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>        GO</span></code></pre></div>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_pre_input_sql_file</span><span class="kw">:</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> script0.sql</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_post_input_sql_file</span><span class="kw">:</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> script1.sql</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> script2.sql</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_pre_input_sql_file</span><span class="kw">:</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="kw">      - </span><span class="ch">|-</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        USE master;</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        IF NOT EXISTS (</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>          SELECT name FROM sys.server_principals</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>          WHERE name = &#39;&lt;mydomain&gt;\&lt;myADlogin&gt;&#39;</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        BEGIN</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>          PRINT &#39;A &lt;mydomain&gt;\&lt;myADlogin&gt; login does not exist, creating&#39;;</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>          CREATE LOGIN [&lt;mydomain&gt;\&lt;myADlogin&gt;] FROM WINDOWS;</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>          PRINT &#39;The &lt;mydomain&gt;\&lt;myADlogin&gt; login created successfully&#39;;</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        END</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        ELSE</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        BEGIN</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>          PRINT &#39;A &lt;mydomain&gt;\&lt;myADlogin&gt; login already exists, skipping&#39;</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>        END</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_post_input_sql_file</span><span class="kw">:</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> CREATE DATABASE ExampleDB1</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="kw">      - </span><span class="ch">|-</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>        IF NOT EXISTS(</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>          SELECT name</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>          FROM sys.databases</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>          WHERE name = &#39;ExampleDB2&#39;</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>        BEGIN</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>          PRINT &#39;Creating the ExampleDB2 database&#39;;</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>          CREATE DATABASE ExampleDB2;</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>          PRINT &#39;The ExampleDB2 database created successfully&#39;;</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>        END</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>        ELSE</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>        BEGIN</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>          PRINT &#39;The ExampleDB2 database already exists, skipping&#39;;</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>        END</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>        GO</span></code></pre></div>
 <h1 id="installing-additional-packages">Installing Additional
 Packages</h1>
 <p>Optional: Use these variables to install additional packages to SQL
@@ -885,13 +888,13 @@ Variables</h2>
 <p>Set this variable to <code>true</code> or <code>false</code> to
 install or remove the <code>mssql-server-fts</code> package that
 provides full-text search.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>bool</code></p>
 <h3 id="mssql_install_powershell">mssql_install_powershell</h3>
 <p>Set this variable to <code>true</code> or <code>false</code> to
 install or remove the <code>powershell</code> package that provides
 PowerShell.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>bool</code></p>
 <h1 id="configuring-custom-urls-for-packages">Configuring Custom URLs
 for Packages</h1>
@@ -938,7 +941,7 @@ When defined, the role creates the provided directory and ensures
 correct permissions and ownership for it.</p>
 <p>Note that if you change this path, the previously used directory and
 all it's content remains at the original path.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_datadir_mode">mssql_datadir_mode</h3>
 <p>The permissions to be set for the <code>mssql_datadir</code> path in
@@ -954,7 +957,7 @@ When defined, the role creates the provided directory and ensures
 correct permissions and ownership for it.</p>
 <p>Note that if you change this path, the previously used directory and
 all it's content remains at the original path.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_logdir_mode">mssql_logdir_mode</h3>
 <p>The permissions to be set for the <code>mssql_logdir</code> path in
@@ -979,7 +982,7 @@ network interface.</p>
 <p>If you do not define this variable when configuring running SQL
 Server, the role does not change the IP address setting on SQL
 Server.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_tcp_port">mssql_tcp_port</h3>
 <p>The port that SQL Server listens on.</p>
@@ -1050,7 +1053,7 @@ and private key</li>
 <p>When set to <code>false</code>, the role configures SQL Server to not
 use TLS encryption. The role does not remove the existing certificate
 and private key files if this variable is set to <code>false</code>.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>bool</code></p>
 <h3 id="mssql_tls_certificates">mssql_tls_certificates</h3>
 <p>Use this variable to generate certificate and private key for TLS
@@ -1084,7 +1087,7 @@ files.</p>
 <p>When you use these variables, the role copies TLS cert and private
 key files to SQL Server and configures SQL Server to use these files to
 encrypt connections.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_tls_remote_src">mssql_tls_remote_src</h3>
 <p>Only applicable when using <a
@@ -1101,7 +1104,7 @@ managed nodes.</p>
 <p>Default: <code>false</code></p>
 <p>Type: <code>bool</code></p>
 <h3 id="mssql_tls_version">mssql_tls_version</h3>
-<p>TLS version to use.</p>
+<p>TLS version to use, as a number such as <code>1.2</code>.</p>
 <p>Default: <code>1.2</code></p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_tls_force">mssql_tls_force</h3>
@@ -1322,7 +1325,7 @@ read-only routing for an Always On availability group</a> in Microsoft
 documentation.</p>
 <p>Example values: <code>('node-2','node-3')</code> or
 <code>(('node-2','node-3'),node-4)</code></p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ha_endpoint_port">mssql_ha_endpoint_port</h3>
 <p>The TCP port used to replicate data for an Always On availability
@@ -1341,17 +1344,17 @@ role.</p>
 <h3 id="mssql_ha_cert_name">mssql_ha_cert_name</h3>
 <p>The name of the certificate used to secure transactions between
 members of an Always On availability group.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ha_master_key_password">mssql_ha_master_key_password</h3>
 <p>The password to set for the master key used with the certificate.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3
 id="mssql_ha_private_key_password">mssql_ha_private_key_password</h3>
 <p>The password to set for the private key used with the
 certificate.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ha_reset_cert">mssql_ha_reset_cert</h3>
 <p>Whether to reset certificates used by an Always On availability group
@@ -1360,11 +1363,11 @@ or not.</p>
 <p>Type: <code>bool</code></p>
 <h3 id="mssql_ha_endpoint_name">mssql_ha_endpoint_name</h3>
 <p>The name of the endpoint to be configured.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ha_ag_name">mssql_ha_ag_name</h3>
 <p>The name of the availability group to be configured.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ha_db_names">mssql_ha_db_names</h3>
 <p>This is an optional variable.</p>
@@ -1389,12 +1392,13 @@ running the role.</p>
 <div class="sourceCode" id="cb8"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Set facts to create a test DB on primary as a pre task</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">set_fact</span><span class="kw">:</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_pre_input_sql_file</span><span class="kw">:</span><span class="at"> create_example_db.sql</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">when</span><span class="kw">:</span><span class="at"> mssql_ha_replica_type == &#39;primary&#39;</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Run on all hosts to configure HA cluster</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">include_role</span><span class="kw">:</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">name</span><span class="kw">:</span><span class="at"> microsoft.sql.server</span></span></code></pre></div>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">mssql_pre_input_sql_file</span><span class="kw">:</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> create_example_db.sql</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">when</span><span class="kw">:</span><span class="at"> mssql_ha_replica_type == &#39;primary&#39;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Run on all hosts to configure HA cluster</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">include_role</span><span class="kw">:</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">name</span><span class="kw">:</span><span class="at"> microsoft.sql.server</span></span></code></pre></div>
 <p>Default: <code>[]</code></p>
 <p>Type: <code>list</code></p>
 <h3 id="mssql_ha_ag_is_contained">mssql_ha_ag_is_contained</h3>
@@ -1444,18 +1448,18 @@ variable,</li>
 variable</li>
 <li>The <code>255.255.255.0</code> subnet mask</li>
 </ul>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ha_login">mssql_ha_login</h3>
 <p>The user created for Pacemaker in SQL Server. This user is used by
 the SQL Server Pacemaker resource agent to connect to SQL Server to
 perform regular database health checks and manage state transitions from
 replica to primary when needed.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ha_login_password">mssql_ha_login_password</h3>
 <p>The password for the mssql_ha_login user in SQL Server.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_manage_ha_cluster">mssql_manage_ha_cluster</h3>
 <p>Whether to run the <code>fedora.linux_system_roles.ha_cluster</code>
@@ -2096,7 +2100,7 @@ hostname and for the user provided with the
 <p>For an example playbook, see <a
 href="#configuring-ad-integration-with-a-pre-created-keytab-file">Configuring
 AD integration with a pre-created keytab file</a>.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ad_keytab_remote_src">mssql_ad_keytab_remote_src</h3>
 <p>Optional: Only applicable when using <a
@@ -2114,14 +2118,14 @@ be transferred or already is present remotely.</p>
 role configures this user with
 <code>Kerberos AES 128 bit encryption</code> and
 <code>Kerberos AES 256 bit encryption</code> enabled.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ad_sql_password">mssql_ad_sql_password</h3>
 <p>Password to be set for the <a
 href="#mssql_ad_sql_user">mssql_ad_sql_user</a> user.</p>
 <p>This variable is not required when using <a
 href="#mssql_ad_keytab_file">mssql_ad_keytab_file</a>.</p>
-<p>Default: <code>null</code></p>
+<p>Default: Not set</p>
 <p>Type: <code>string</code></p>
 <h3 id="mssql_ad_sql_user_dn">mssql_ad_sql_user_dn</h3>
 <p>Optional: You must set <code>mssql_ad_sql_user_dn</code> if your AD
