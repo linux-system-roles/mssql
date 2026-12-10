@@ -21,6 +21,10 @@ provision:
     role: managed_node
     hardware:
       memory: '>= 4096 MB'
+  - name: managed-node5
+    role: managed_node
+    hardware:
+      memory: '>= 4096 MB'
 environment:
   # ensure versions are strings!
   SR_ANSIBLE_VER: "2.17"
