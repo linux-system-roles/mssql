@@ -79,6 +79,28 @@
           - __mssql_logdir_stat.stat.gr_name == 'mssql'
           - __mssql_logdir_stat.stat.pw_name == 'mssql'
 
+- name: Verify SELinux type on mssql_datadir and mssql_logdir
+  when: __verify_mssql_storage_selinux_type is defined
+  block:
+    - name: Get the SELinux context of mssql_datadir and mssql_logdir
+      command: stat -c '%C' {{ item | quote }}
+      changed_when: false
+      loop:
+        - "{{ __verify_mssql_datadir }}"
+        - "{{ __verify_mssql_logdir }}"
+      register: __mssql_storage_selinux_ctx
+
+    - name: Assert the data and log directories have the expected SELinux type
+      assert:
+        that: >-
+          item.stdout.split(':')[2] == __verify_mssql_storage_selinux_type
+        fail_msg: >-
+          Expected SELinux type {{ __verify_mssql_storage_selinux_type }} on
+          {{ item.item }}, got context {{ item.stdout }}
+      loop: "{{ __mssql_storage_selinux_ctx.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
 - name: Verify password
   when: __verify_mssql_password is defined
   block:

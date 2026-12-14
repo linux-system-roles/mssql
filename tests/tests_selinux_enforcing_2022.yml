@@ -10,6 +10,10 @@
     mssql_password: "p@55w0rD"
     mssql_edition: Evaluation
     mssql_secure_logging: false
+    # Relocate the database data (.mdf) and log (.ldf) directories to exercise
+    # the SELinux labeling of custom storage paths in confined mode.
+    mssql_datadir: /opt/mssql-test/data
+    mssql_logdir: /opt/mssql-test/log
   tasks:
     - name: Assert expected failures on unsupported platforms
       include_tasks: tasks/assert_fail_on_unsupported_ver.yml
@@ -58,6 +62,11 @@
             __verify_mssql_password: "p@55w0rD"
             __verify_mssql_edition: Evaluation
             __verify_mssql_is_confined: true
+            __verify_mssql_datadir: "{{ mssql_datadir }}"
+            __verify_mssql_logdir: "{{ mssql_logdir }}"
+            # Both the data (.mdf) and log (.ldf) directories hold database
+            # files, which must be labeled mssql_db_t for the confined server.
+            __verify_mssql_storage_selinux_type: mssql_db_t
 
         - name: Configure the mssql-server service start limit interval and burst
           include_tasks: tasks/mssql-sever-increase-start-limit.yml
