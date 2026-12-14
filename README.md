@@ -293,10 +293,6 @@ You can find an example of an SQL script at the role's `tests/files` directory.
 
 ### Inputting SQL Scripts Variables
 
-#### mssql_input_sql_file
-
-This variable is deprecated. Use the below variables instead.
-
 #### mssql_pre_input_sql_file and mssql_post_input_sql_file
 
 With these variables, enter the path to the files containing SQL scripts.
