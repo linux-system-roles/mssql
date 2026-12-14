@@ -157,6 +157,32 @@
           failed_when: '"managed-node2" not in __mssql_sqlcmd_input.stdout'
           when: mssql_ha_replica_type == 'primary'
           until: __mssql_sqlcmd_input is success
+
+        # Re-run the role to exercise the read-only routing list comparison
+        # when the routing list is already configured. The comparison must
+        # recognize the existing list and keep routing ReadOnly connections to
+        # the READ_ONLY secondary instead of dropping the setting.
+        - name: Run the role again to verify read-only routing is idempotent
+          include_tasks: tasks/run_role_with_clear_facts.yml
+
+        - name: Wait for the cluster to finish configuration after the re-run
+          command: crm_resource --wait
+          changed_when: false
+          register: __mssql_crm_resource_wait
+          until: __mssql_crm_resource_wait is success
+
+        - name: Check that ReadOnly routing still works after the re-run
+          command: >-
+            {{ __mssql_sqlcmd_login_cmd }}
+            -K ReadOnly
+            -S {{ mssql_ha_virtual_ip }}
+            -d {{ mssql_ha_db_names[0] }}
+            -Q "SELECT @@SERVERNAME"
+          register: __mssql_sqlcmd_input
+          changed_when: false
+          failed_when: '"managed-node2" not in __mssql_sqlcmd_input.stdout'
+          when: mssql_ha_replica_type == 'primary'
+          until: __mssql_sqlcmd_input is success
       always:
         - name: Clean up after the role invocation
           include_tasks: tasks/cleanup.yml
