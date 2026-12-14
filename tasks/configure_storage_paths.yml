@@ -13,8 +13,9 @@
   vars:
     selinux_fcontext:
       - target: "{{ __mssql_storage_path }}"
-        setype: "{{ 'mssql_db_t' if __mssql_storage_setting == 'defaultlogdir'
-          else 'mssql_var_t' }}"
+        # Both defaultdatadir (.mdf) and defaultlogdir (.ldf) hold database
+        # files, which the mssql-server-selinux policy labels mssql_db_t.
+        setype: mssql_db_t
         ftype: d
         state: present
     selinux_restore_dir:
