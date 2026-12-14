@@ -240,8 +240,9 @@ correctly, skipping';
             FROM sys.availability_replicas
             WHERE replica_server_name = '{{ hostvars[item]['ansible_facts']['hostname'] }}'
         );
-    -- Compare routing list
-    IF @routing_list = {{ hostvars[item]['mssql_ha_ag_read_only_routing_list'] }}
+    -- Compare the current routing list with the desired one in the same string
+    -- form. ISNULL covers a freshly created AG, whose routing list is NULL.
+    IF ISNULL(@routing_list, '') != '{{ hostvars[item]['mssql_ha_ag_read_only_routing_list'] | replace("'", "''") }}'
     BEGIN
       ALTER AVAILABILITY GROUP {{ mssql_ha_ag_name }} MODIFY REPLICA ON
         N'{{ hostvars[item]['ansible_facts']['hostname'] }}' WITH (
