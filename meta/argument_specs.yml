@@ -148,8 +148,8 @@ argument_specs:
         description: >
           Applicable only on RHEL 9 and later when running as a SELinux-confined application.
           Whether to manage SELinux.
-          When set to V(true), the role ensures the C(mssql_port_t) SELinux port type for O(mssql_tcp_port), configures the SELinux context C(mssql_db_t) for
-          O(mssql_datadir) and C(mssql_var_t) for O(mssql_logdir) when you define them, and ensures the C(mssql_port_t) SELinux port type for
+          When set to V(true), the role ensures the C(mssql_port_t) SELinux port type for O(mssql_tcp_port), configures the C(mssql_db_t) SELinux context for
+          O(mssql_datadir) and O(mssql_logdir) when you define them, and ensures the C(mssql_port_t) SELinux port type for
           O(mssql_ha_endpoint_port) when you set O(mssql_ha_configure) to V(true).
       mssql_secure_logging:
         type: bool
