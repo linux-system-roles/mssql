@@ -1,6 +1,85 @@
 Changelog
 =========
 
+[3.0.0] - 2026-12-16
+--------------------
+
+### New Features
+
+- feat: add role fingerprints to syslog (#409)
+- feat: Parametrize no_log usage in mssql role (#414)
+- feat: Write roles fingerprints to /var/log/sysroles.jsonl [citest_skip] (#427)
+- feat: Support SQL Server 2025 on RHEL 9 and RHEL 10 (#428)
+- feat: Argument spec implementation for mssql role (#444)
+
+### Bug Fixes
+
+- fix: Use verbosity level 3 for no_log (#415)
+- fix: label custom data and log directories mssql_db_t for SELinux (#467)
+- fix: configure read-only routing for added AG secondary replicas (#468)
+
+### Other Changes
+
+- ci: tox-lsr version 3.15.0 [citest_skip] (#397)
+- ci: Add Fedora 43, remove Fedora 41 from Testing Farm CI (#398)
+- ci: Ansible version must be string, not float [citest_skip] (#399)
+- ci: bump actions/upload-artifact from 6 to 7 (#400)
+- ci: tox-lsr 3.16.0 - fix qemu tox test failures - rename to qemu-ansible-core-X-Y [citest_skip] (#401)
+- ci: tox-lsr 3.17.0 - container test improvements, use ansible 2.20 for fedora 43 [citest_skip] (#402)
+- ci: tox-lsr 3.17.1 - previous update broke container tests, this fixes them [citest_skip] (#403)
+- test: ensure role gathers the facts it uses by having test clear_facts before include_role (#404)
+- ci: update testing farm pool to aws-09-x86_64 [citest_skip] (#405)
+- ci: ensure site fix for yum repos [citest_skip] (#406)
+- ci: Comply with Ansible partner certification checking [citest_skip] (#407)
+- ci: ansible-lint requires dependencies to be installed [citest_skip] (#408)
+- ci: Update AWS pool name (#410)
+- ci: bump actions/github-script from 8 to 9 (#413)
+- ci: Add config file for CodeRabbit with custom rules (#417)
+- ci: Skip reviews for PRs with [citest_skip] in the title (#418)
+- test: remove unused files [citest_skip] (#419)
+- ci: use gha checkout v7, codecov v7 [citest_skip] (#420)
+- ci: Use our own pr_title_lint.py instead of NPM commitlint [citest_skip] (#421)
+- ci: bump tox-lsr version to 3.20.0 to fix tox 4.58 api breakage [citest_skip] (#422)
+- ci: Add support for Fedora 44 and drop Fedora 42 - use ansible-core 2.21 [citest_skip] (#424)
+- ci: bump actions/setup-python from 6 to 7 (#425)
+- ci: ensure dependabot updates do not invoke ci tests [citest_skip] (#426)
+- ci: use commit hash for github action, add persist-credentials false [citest_skip] (#429)
+- ci: refactor build_docs so that pandoc runs in isolated read-only job [citest_skip] (#430)
+- ci: use exact match for systemroller instead of contains [citest_skip] (#431)
+- ci(build_docs): fix pandoc container syntax [citest_skip] (#432)
+- ci: [citest_skip] bump codespell-project/actions-codespell from 2.1 to 2.2 (#433)
+- ci: [citest_skip] bump myrotvorets/set-commit-status-action (#434)
+- ci: [citest_skip] bump actions/download-artifact from 7.0.0 to 8.0.1 (#435)
+- refactor: Relax collection constraints, gate vendored modules by python ver, update ci vers (#436)
+- ci: do not run ci tests by default, require citest comment or label [citest_skip] (#437)
+- ci: replace weekly_ci with periodic_ci, stagger schedules [citest_skip] (#438)
+- ci: update status when action triggered by issue comment (#439)
+- ci: no CI test by default - implement slash commands for CI tests [citest_skip] (#440)
+- ci: ansible-test-milestone is now version 2.23 - update sanity ignore files (#441)
+- ci: allow lsr org members to run ci tests (#442)
+- ci: Run Dependabot monthly and group changes in a single PR (#443)
+- ci: bump tox-lsr version 3.21.0, myrotvorets/set-commit-status-action, support leap-16.0 (#446)
+- ci: use shared actions and lock workflow dependencies (#447)
+- ci: use shared actions and lock workflow dependencies (#448)
+- ci: Use order 10 for centos vault task so that it runs first (#449)
+- test: check invalid inputs for correct error message (#450)
+- docs: add AI policy; update setup-python, codeql actions (#451)
+- ci: retry centos vault repo failures using new package_retry yum/dnf plugin (#452)
+- docs: tag markdown plain text blocks correctly (#453)
+- ci: Use a fixed 5 minute backoff for CentOS vault repos (#454)
+- ci: support Fedora 45, Ansible 2.22; drop Fedora 43 (#455)
+- ci: use ubuntu 24.04 for test envs that use py39 (#456)
+- ci: use ubuntu 26.04 with podman 5.x and disable apparmor restriction (#457)
+- docs: add AGENTS.md with shared developer conventions from .github (#458)
+- docs: remove extra blank lines from .coderabbit.yaml (#459)
+- ci: update tox-lsr for support for tests/module_utils (#460)
+- ci: Use a fixed 5 minute backoff for CentOS vault in mssql_ha (#461)
+- refactor!: remove null placeholders in favor of argument_specs validation (#462)
+- ci: install virtualenv<21.16 for the ansible-test py39 job (#463)
+- ci: Prepare CI for building docs from argument_specs (#464)
+- refactor!: remove variables deprecated in the previous release (#465)
+- docs: Auto-generate README.md from meta files (#466)
+
 [2.6.6] - 2026-02-06
 --------------------
 
